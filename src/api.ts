@@ -15,6 +15,20 @@ export function db() {
   return client;
 }
 
+export async function passwordAuth(mode: 'login' | 'register', email: string, password: string) {
+  // Use the address as a login name without claiming ownership of the mailbox.
+  const identifier = new TextEncoder().encode(email.trim().toLowerCase());
+  const digest = await crypto.subtle.digest('SHA-256', identifier);
+  const account = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+  const credentials = { email: `${account}@haslo.wspolne-tempo.invalid`, password };
+  const auth = db().auth;
+  const { data, error } = mode === 'register'
+    ? await auth.signUp(credentials)
+    : await auth.signInWithPassword(credentials);
+  if (error) throw error;
+  if (!data.session) throw new Error('Brak sesji po uwierzytelnieniu.');
+}
+
 export async function finishOAuth() {
   const current = new URL(window.location.href);
   const hash = new URLSearchParams(current.hash.slice(1));

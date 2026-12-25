@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Camera, Eye, LogOut } from 'lucide-react';
 import { avatarBucket, db, errorText, ownProfile, resizeAvatar } from './api';
-import { ageAt, genderKeys, genders, goalKeys, goals, isGender, needsGenderUpdate, sports, toggle, type Gender, type Goal, type Profile, type Sport } from './domain';
+import { ageAt, genderKeys, genders, goalKeys, goals, isGender, needsGenderUpdate, sportLabel, sports, toggle, type Gender, type Goal, type Profile, type Sport } from './domain';
 import { ProfileCard } from './Card';
 import { Modal, Problem, useAvatar } from './ui';
 
@@ -158,7 +158,7 @@ export function ProfileEditor({ id, profile, saved, signOut }: {
           <div className="choices">{sports.map(sport => <label className="choice sport" key={sport}>
             <input type="checkbox" checked={selectedSports.includes(sport)}
               disabled={selectedSports.length === 5 && !selectedSports.includes(sport)}
-              onChange={() => setSports(toggle(selectedSports, sport))} />{sport}
+              onChange={() => setSports(toggle(selectedSports, sport))} />{sportLabel(sport)}
           </label>)}</div>
         </fieldset>
         <div className="two-fields">

@@ -17,9 +17,15 @@ export const goalKeys = Object.keys(goals) as Goal[];
 
 export const sports = [
   'bieganie', 'siłownia', 'rower', 'pływanie', 'tenis', 'padel', 'piłka nożna', 'siatkówka',
-  'koszykówka', 'joga', 'wspinaczka', 'trekking', 'sporty walki', 'taniec', 'inne',
+  'koszykówka', 'joga', 'wspinaczka', 'trekking', 'sporty walki', 'taniec',
+  'street workout', 'street lifting', 'pole dance', 'hyrox', 'crossfit',
+  'pilates', 'trening siłowy', 'barre', 'trening low impact', 'boks',
+  'hiit', 'kajakarstwo', 'golf', 'spacery', 'pickleball', 'inne',
 ] as const;
 export type Sport = typeof sports[number];
+
+const sportNames: Partial<Record<Sport, string>> = { hyrox: 'HYROX', crossfit: 'CrossFit', hiit: 'HIIT' };
+export const sportLabel = (sport: Sport) => sportNames[sport] ?? sport.charAt(0).toUpperCase() + sport.slice(1);
 
 const starters: Record<Sport, string> = {
   bieganie: 'Gdzie najchętniej biegasz?',
@@ -36,6 +42,21 @@ const starters: Record<Sport, string> = {
   trekking: 'Jaki szlak polecasz na weekend?',
   'sporty walki': 'Jaką dyscyplinę trenujesz?',
   taniec: 'Jaki styl tańca najbardziej lubisz?',
+  'street workout': 'Na jakiej miejscówce najczęściej trenujesz street workout?',
+  'street lifting': 'Które ćwiczenie w street liftingu najbardziej lubisz?',
+  'pole dance': 'Którą figurę w pole dance najbardziej lubisz?',
+  hyrox: 'Którą stację HYROX lubisz najbardziej?',
+  crossfit: 'Jaki jest Twój ulubiony WOD?',
+  pilates: 'Wolisz pilates na macie czy na reformerze?',
+  'trening siłowy': 'Które ćwiczenie siłowe najbardziej lubisz?',
+  barre: 'Gdzie najchętniej chodzisz na barre?',
+  'trening low impact': 'Jakie zajęcia low impact polecasz?',
+  boks: 'Co najbardziej lubisz w treningu bokserskim?',
+  hiit: 'Masz ulubiony zestaw interwałów?',
+  kajakarstwo: 'Którą trasę kajakową polecasz?',
+  golf: 'Na którym polu golfowym najchętniej grasz?',
+  spacery: 'Gdzie najchętniej chodzisz na spacer?',
+  pickleball: 'Gdzie najchętniej grasz w pickleball?',
   inne: 'Jak najchętniej spędzasz aktywny weekend?',
 };
 export const icebreaker = (sport?: Sport) => starters[sport ?? 'inne'];

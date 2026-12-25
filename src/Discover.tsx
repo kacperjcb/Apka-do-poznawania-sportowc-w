@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Compass, Heart, SlidersHorizontal, Sparkles, X } from 'lucide-react';
 import { activeMatches, discover, errorText, swipe } from './api';
-import { defaultFilters, goals, sports, toggle, type Card, type Decision, type Filters, type Goal, type Match } from './domain';
+import { defaultFilters, goals, sportLabel, sports, toggle, type Card, type Decision, type Filters, type Goal, type Match } from './domain';
 import { ProfileCard } from './Card';
 import { Empty, GoalTags, Loading, Modal, Problem, SafetyMenu } from './ui';
 
@@ -33,7 +33,7 @@ function FilterForm({ filters, ownGoals, apply, close }: {
     <fieldset><legend>Dyscypliny</legend><p className="field-note">Wystarczy jedna z zaznaczonych dyscyplin.</p>
       <div className="choices">{sports.map(sport => <label className="choice sport" key={sport}>
         <input type="checkbox" checked={draft.sports.includes(sport)} onChange={() => setDraft({ ...draft, sports: toggle(draft.sports, sport) })} />
-        {sport}</label>)}</div>
+        {sportLabel(sport)}</label>)}</div>
     </fieldset>
     {error && <Problem>{error}</Problem>}
     <div className="button-row">

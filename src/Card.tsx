@@ -1,7 +1,7 @@
 import type { CSSProperties, PointerEvent, ReactNode } from 'react';
 import { useRef, useState } from 'react';
 import { MapPin } from 'lucide-react';
-import type { Card, Decision } from './domain';
+import { sportLabel, type Card, type Decision } from './domain';
 import { Avatar, GoalTags, SafetyButton } from './ui';
 
 export function ProfileCard({ card, decide, busy = false, onSafety, actions }: {
@@ -64,7 +64,7 @@ export function ProfileCard({ card, decide, busy = false, onSafety, actions }: {
       <p className="measure">{card.height_cm} cm{card.weight_kg !== null && ` · ${card.weight_kg} kg`}</p>
       <ul className="tags sports" aria-label="Dyscypliny">{card.sports.map(sport => <li key={sport}
         className={card.shared_sports.includes(sport) ? 'shared' : ''}>
-        {card.shared_sports.includes(sport) && <span className="sr-only">Wspólny sport: </span>}{sport}
+        {card.shared_sports.includes(sport) && <span className="sr-only">Wspólny sport: </span>}{sportLabel(sport)}
       </li>)}</ul>
       <GoalTags values={card.goals} shared={card.shared_goals} />
       <p className="bio">{card.bio}</p>

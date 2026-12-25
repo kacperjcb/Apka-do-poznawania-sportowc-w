@@ -9,6 +9,7 @@ import { Discover } from './Discover';
 import { ProfileEditor } from './Profile';
 import { Chat, Pairs } from './Conversations';
 import { Brand, Loading, Problem } from './ui';
+import { PasswordDialog, type PasswordMode } from './PasswordDialog';
 import runners from './assets/biegacze.jpg';
 import './style.css';
 
@@ -28,6 +29,7 @@ function readRoute(): { tab: Tab; match?: string } {
 function Landing({ authError }: { authError: string | null }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(authError);
+  const [passwordMode, setPasswordMode] = useState<PasswordMode | null>(null);
   async function login() {
     setBusy(true);
     setError(null);
@@ -54,12 +56,21 @@ function Landing({ authError }: { authError: string | null }) {
           <span className="google-mark" aria-hidden="true">G</span>
           {busy ? 'Łączenie z Google…' : 'Kontynuuj z Google'}<ArrowUpRight size={19} aria-hidden="true" />
         </button>
+        <div className="auth-options">
+          <button className="secondary" disabled={busy || !isConfigured} onClick={() => setPasswordMode('login')}>
+            Zaloguj się e-mailem
+          </button>
+          <button className="secondary" disabled={busy || !isConfigured} onClick={() => setPasswordMode('register')}>
+            Zarejestruj się
+          </button>
+        </div>
         {!isConfigured && <Problem>Logowanie wymaga konfiguracji projektu Supabase.</Problem>}
         {error && <Problem>{error}</Problem>}
         <p className="age-note"><span>18+</span> Tylko dla osób pełnoletnich</p>
       </div>
       <figure className="landing-photo"><img src={runners} alt="Dwie osoby biegną nad morzem" fetchPriority="high" /></figure>
     </main>
+    {passwordMode && <PasswordDialog mode={passwordMode} switchMode={setPasswordMode} close={() => setPasswordMode(null)} />}
   </div>;
 }
 
