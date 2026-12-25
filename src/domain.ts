@@ -1,10 +1,10 @@
 export const genders = {
   woman: 'Kobieta',
   man: 'Mężczyzna',
-  nonbinary: 'Osoba niebinarna',
 } as const;
 export type Gender = keyof typeof genders;
 export const genderKeys = Object.keys(genders) as Gender[];
+export const isGender = (value: string): value is Gender => Object.hasOwn(genders, value);
 
 export const goals = {
   dating: { label: 'Randki', icon: '❤️', description: 'Szukam drugiej połówki.' },
@@ -45,8 +45,8 @@ export interface Profile {
   display_name: string;
   birth_date: string;
   city: string;
-  gender: Gender;
-  preferences: Gender[];
+  gender: string;
+  preferences: string[];
   goals: Goal[];
   bio: string;
   sports: Sport[];
@@ -54,6 +54,10 @@ export interface Profile {
   weight_kg: number;
   hide_weight: boolean;
   avatar_path: string;
+}
+
+export function needsGenderUpdate(profile: Profile) {
+  return !isGender(profile.gender) || !profile.preferences.some(isGender);
 }
 
 export interface Card {

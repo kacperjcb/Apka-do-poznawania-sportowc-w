@@ -4,7 +4,7 @@ import type { User } from '@supabase/supabase-js';
 import { ArrowUpRight, Compass, HeartHandshake, UserRound } from 'lucide-react';
 import '@fontsource-variable/manrope';
 import { appBaseUrl, db, finishOAuth, isConfigured, ownProfile } from './api';
-import { defaultFilters, type Filters, type Profile } from './domain';
+import { defaultFilters, needsGenderUpdate, type Filters, type Profile } from './domain';
 import { Discover } from './Discover';
 import { ProfileEditor } from './Profile';
 import { Chat, Pairs } from './Conversations';
@@ -71,6 +71,7 @@ function Member({ user }: { user: User }) {
   const [route, setRoute] = useState(readRoute);
   const [filters, setFilters] = useState<Filters>(defaultFilters);
   const [closed, setClosed] = useState(false);
+  const genderUpdateRequired = profile ? needsGenderUpdate(profile) : false;
 
   useEffect(() => {
     let running = true;
@@ -93,7 +94,7 @@ function Member({ user }: { user: User }) {
     if (!profile || profile.goals.length !== updated.goals.length || profile.goals.some(goal => !updated.goals.includes(goal))) {
       setFilters(current => ({ ...current, goals: [] }));
     }
-    if (!profile) location.hash = '/odkrywaj';
+    if (!profile || genderUpdateRequired) location.hash = '/odkrywaj';
     setProfile(updated);
   }
 
@@ -124,7 +125,7 @@ function Member({ user }: { user: User }) {
       {profileError ? <Problem retry={() => { setProfileError(false); setRetry(value => value + 1); }}>
         Nie udało się wczytać Twojego profilu.
       </Problem> : profile === undefined ? <Loading>Wczytywanie profilu…</Loading>
-        : !profile || route.tab === 'profil' ? <ProfileEditor id={user.id} profile={profile} saved={saved} signOut={() => void signOut()} />
+        : !profile || genderUpdateRequired || route.tab === 'profil' ? <ProfileEditor id={user.id} profile={profile} saved={saved} signOut={() => void signOut()} />
           : route.tab === 'odkrywaj' ? <Discover filters={filters} ownGoals={profile.goals} apply={setFilters} openChat={openChat} />
             : route.match ? <Chat key={route.match} id={route.match} viewer={user.id}
               back={() => closeChat()} unavailable={() => closeChat(true)} />
@@ -132,7 +133,7 @@ function Member({ user }: { user: User }) {
       {authError && <Problem retry={() => void signOut()}>Nie udało się wylogować.</Problem>}
       {profileError && <button className="secondary" onClick={() => void signOut()}>Wyloguj się</button>}
     </main>
-    {profile && <nav className="bottom-nav" aria-label="Nawigacja główna"><div>
+    {profile && !genderUpdateRequired && <nav className="bottom-nav" aria-label="Nawigacja główna"><div>
       {tabs.map(({ id, label, icon: Icon }) => <a key={id} href={`#/${id}`} aria-current={route.tab === id ? 'page' : undefined}
         onClick={() => { if (id === 'pary') setClosed(false); }}><span><Icon size={22} aria-hidden="true" /></span>{label}</a>)}
     </div></nav>}

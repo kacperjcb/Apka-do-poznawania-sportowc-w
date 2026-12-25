@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Camera, Eye, LogOut } from 'lucide-react';
 import { avatarBucket, db, errorText, ownProfile, resizeAvatar } from './api';
-import { ageAt, genderKeys, genders, goalKeys, goals, sports, toggle, type Gender, type Goal, type Profile, type Sport } from './domain';
+import { ageAt, genderKeys, genders, goalKeys, goals, isGender, needsGenderUpdate, sports, toggle, type Gender, type Goal, type Profile, type Sport } from './domain';
 import { ProfileCard } from './Card';
 import { Modal, Problem, useAvatar } from './ui';
 
@@ -11,8 +11,8 @@ export function ProfileEditor({ id, profile, saved, signOut }: {
   const [name, setName] = useState(profile?.display_name ?? '');
   const [birth, setBirth] = useState(profile?.birth_date ?? '');
   const [city, setCity] = useState(profile?.city ?? '');
-  const [gender, setGender] = useState<Gender | ''>(profile?.gender ?? '');
-  const [preferences, setPreferences] = useState<Gender[]>(profile?.preferences ?? []);
+  const [gender, setGender] = useState<Gender | ''>(profile && isGender(profile.gender) ? profile.gender : '');
+  const [preferences, setPreferences] = useState<Gender[]>(profile?.preferences.filter(isGender) ?? []);
   const [selectedGoals, setGoals] = useState<Goal[]>(profile?.goals ?? []);
   const [bio, setBio] = useState(profile?.bio ?? '');
   const [selectedSports, setSports] = useState<Sport[]>(profile?.sports ?? []);
@@ -111,6 +111,8 @@ export function ProfileEditor({ id, profile, saved, signOut }: {
     <div className="page-heading"><h1>{profile ? 'Profil' : 'Utwórz profil'}</h1>
       {profile && <button className="icon-button" aria-label="Podgląd własnej karty" onClick={() => setPreview(true)}><Eye size={21} /></button>}
     </div>
+    {profile && needsGenderUpdate(profile) &&
+      <p className="notice" role="status">Uzupełnij płeć i preferencje, aby wrócić do odkrywania.</p>}
     <form className="form-panel" onSubmit={save}>
       <fieldset disabled={busy || processing}>
         <legend className="sr-only">Dane profilu</legend>
