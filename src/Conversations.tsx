@@ -3,11 +3,16 @@ import { ArrowLeft, ChevronUp, HeartHandshake, MessageCircle, Send, Sparkles } f
 import { activeMatches, db, errorText, messagePage, sendMessage } from './api';
 import { icebreaker, mergeMessages, serverDate, type Match, type Message } from './domain';
 import { Avatar, Empty, GoalTags, Loading, Problem, SafetyButton, SafetyMenu } from './ui';
+import { useI18n } from './i18n';
 
 const CHECK_INTERVAL = 10000;
-const time = new Intl.DateTimeFormat('pl-PL', { hour: '2-digit', minute: '2-digit' });
+const displayTime = {
+  pl: new Intl.DateTimeFormat('pl-PL', { hour: '2-digit', minute: '2-digit' }),
+  en: new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }),
+};
 
 export function Pairs({ open }: { open: (id: string) => void }) {
+  const { t, language } = useI18n();
   const [pairs, setPairs] = useState<Match[] | null>(null);
   const [error, setError] = useState(false);
   const refresh = useRef<() => void>(() => {});
@@ -49,20 +54,20 @@ export function Pairs({ open }: { open: (id: string) => void }) {
   }, []);
 
   return <>
-    <div className="page-heading"><h1>Pary</h1></div>
-    {error && <Problem retry={() => refresh.current()}>Nie udało się odświeżyć par.</Problem>}
-    {!pairs ? !error && <Loading>Wczytywanie par…</Loading> : pairs.length === 0
-      ? <Empty icon={<HeartHandshake size={30} />} title="Nie masz jeszcze par">
-        <p>Gdy polubicie się nawzajem, tutaj rozpoczniesz rozmowę.</p>
-        <a className="primary" href="#/odkrywaj">Odkrywaj</a>
+    <div className="page-heading"><h1>{t("Pary")}</h1></div>
+    {error && <Problem retry={() => refresh.current()}>{t("Nie udało się odświeżyć par.")}</Problem>}
+    {!pairs ? !error && <Loading>{t("Wczytywanie par…")}</Loading> : pairs.length === 0
+      ? <Empty icon={<HeartHandshake size={30} />} title={t("Nie masz jeszcze par")}>
+        <p>{t("Gdy polubicie się nawzajem, tutaj rozpoczniesz rozmowę.")}</p>
+        <a className="primary" href="#/odkrywaj">{t("Odkrywaj")}</a>
       </Empty> : <ul className="pair-list">{pairs.map(pair => <li key={pair.id}>
         <button className="pair-row" onClick={() => open(pair.id)}>
           <Avatar path={pair.avatar_path} name={pair.display_name} />
           <span className="pair-person"><strong>{pair.display_name}</strong>
-            <span>{pair.last_message ?? 'Zacznij rozmowę'}</span>
+            <span>{pair.last_message ?? t("Zacznij rozmowę")}</span>
             {pair.shared_goals.length > 0 && <span className="pair-goal-text"><GoalTags values={pair.shared_goals} /></span>}
           </span>
-          <time dateTime={pair.activity_at}>{time.format(serverDate(pair.activity_at))}</time>
+          <time dateTime={pair.activity_at}>{displayTime[language].format(serverDate(pair.activity_at))}</time>
         </button>
       </li>)}</ul>}
   </>;
@@ -71,6 +76,7 @@ export function Pairs({ open }: { open: (id: string) => void }) {
 export function Chat({ id, viewer, back, unavailable }: {
   id: string; viewer: string; back: () => void; unavailable: () => void;
 }) {
+  const { t, language } = useI18n();
   const [match, setMatch] = useState<Match | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -225,43 +231,43 @@ export function Chat({ id, viewer, back, unavailable }: {
 
   return <>
     <div className="chat-heading">
-      <button className="icon-button" aria-label="Wróć do par" onClick={back}><ArrowLeft size={22} /></button>
+      <button className="icon-button" aria-label={t("Wróć do par")} onClick={back}><ArrowLeft size={22} /></button>
       {match && <Avatar path={match.avatar_path} name={match.display_name} />}
-      <h1>{match?.display_name ?? 'Rozmowa'}</h1>
+      <h1>{match?.display_name ?? t("Rozmowa")}</h1>
       {match && <SafetyButton open={() => setSafety(true)} />}
     </div>
     {match && match.shared_goals.length > 0 && <div className="chat-goals"><GoalTags values={match.shared_goals} /></div>}
-    {status === 'loading' && <Loading>Wczytywanie rozmowy…</Loading>}
-    {status === 'error' && <Problem retry={() => refresh.current()}>Nie udało się otworzyć rozmowy.</Problem>}
-    {status === 'ready' && match && <section className="chat-panel" aria-label="Rozmowa">
-      {refreshError && <Problem retry={() => refresh.current()}>Nie udało się odświeżyć rozmowy.</Problem>}
+    {status === 'loading' && <Loading>{t("Wczytywanie rozmowy…")}</Loading>}
+    {status === 'error' && <Problem retry={() => refresh.current()}>{t("Nie udało się otworzyć rozmowy.")}</Problem>}
+    {status === 'ready' && match && <section className="chat-panel" aria-label={t("Rozmowa")}>
+      {refreshError && <Problem retry={() => refresh.current()}>{t("Nie udało się odświeżyć rozmowy.")}</Problem>}
       <div className="message-scroll" ref={scroller} onScroll={event => {
         const node = event.currentTarget;
         stickToEnd.current = node.scrollHeight - node.clientHeight - node.scrollTop < 64;
       }}>
         {older && <button className="text-button older-button" onClick={() => void loadOlder()} disabled={paging}>
-          <ChevronUp size={17} />{paging ? 'Wczytywanie…' : 'Wczytaj starsze wiadomości'}
+          <ChevronUp size={17} />{paging ? t("Wczytywanie…") : t("Wczytaj starsze wiadomości")}
         </button>}
-        {pageError && <Problem retry={() => void loadOlder()}>Nie udało się wczytać starszych wiadomości.</Problem>}
-        {messages.length === 0 ? <Empty icon={<MessageCircle size={25} />} title="Zacznij rozmowę">
+        {pageError && <Problem retry={() => void loadOlder()}>{t("Nie udało się wczytać starszych wiadomości.")}</Problem>}
+        {messages.length === 0 ? <Empty icon={<MessageCircle size={25} />} title={t("Zacznij rozmowę")}>
           <button type="button" className="secondary starter" disabled={!!body.trim()} onClick={() => {
-            setBody(icebreaker(match.shared_sports[0])); composer.current?.focus();
-          }}><Sparkles size={17} aria-hidden="true" />{icebreaker(match.shared_sports[0])}</button>
-        </Empty> : <ol className="messages" role="log" aria-label="Wiadomości" aria-relevant="additions">{messages.map(message => {
+            setBody(t(icebreaker(match.shared_sports[0]))); composer.current?.focus();
+          }}><Sparkles size={17} aria-hidden="true" />{t(icebreaker(match.shared_sports[0]))}</button>
+        </Empty> : <ol className="messages" role="log" aria-label={t("Wiadomości")} aria-relevant="additions">{messages.map(message => {
           const own = message.sender_id === viewer;
           return <li key={message.id} className={own ? 'outgoing' : 'incoming'}>
-            <span className="sr-only">{own ? 'Ty' : match.display_name}: </span>
-            <p>{message.body}</p><time dateTime={message.created_at} title={serverDate(message.created_at).toLocaleString('pl-PL')}>
-              {time.format(serverDate(message.created_at))}
+            <span className="sr-only">{own ? t("Ty") : match.display_name}: </span>
+            <p>{message.body}</p><time dateTime={message.created_at} title={serverDate(message.created_at).toLocaleString(language === 'pl' ? 'pl-PL' : 'en-GB')}>
+              {displayTime[language].format(serverDate(message.created_at))}
             </time>
           </li>;
         })}</ol>}
       </div>
       {sendError && <Problem>{sendError}</Problem>}
       <form className="composer" onSubmit={send}>
-        <textarea ref={composer} value={body} rows={2} aria-label="Wiadomość"
-          placeholder="Napisz wiadomość…" onChange={event => setBody([...event.target.value].slice(0, 1000).join(''))} />
-        <button className="primary icon-button" aria-label="Wyślij wiadomość" disabled={!body.trim() || sending}><Send size={20} /></button>
+        <textarea ref={composer} value={body} rows={2} aria-label={t("Wiadomość")}
+          placeholder={t("Napisz wiadomość…")} onChange={event => setBody([...event.target.value].slice(0, 1000).join(''))} />
+        <button className="primary icon-button" aria-label={t("Wyślij wiadomość")} disabled={!body.trim() || sending}><Send size={20} /></button>
       </form>
     </section>}
     {safety && match && <SafetyMenu name={match.display_name} person={match.partner_id} match={id}

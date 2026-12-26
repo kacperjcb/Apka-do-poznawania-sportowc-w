@@ -29,13 +29,13 @@ export async function passwordAuth(mode: 'login' | 'register', email: string, pa
   if (!data.session) throw new Error('Brak sesji po uwierzytelnieniu.');
 }
 
-export async function finishOAuth() {
-  const current = new URL(window.location.href);
+export async function finishOAuth(callback?: URL) {
+  const current = callback ?? new URL(window.location.href);
   const hash = new URLSearchParams(current.hash.slice(1));
   const code = current.searchParams.get('code');
   const oauthError = current.searchParams.get('error') || hash.get('error');
   if (!code && !oauthError) return null;
-  history.replaceState(null, '', appBaseUrl);
+  if (!callback) history.replaceState(null, '', appBaseUrl);
   if (oauthError) return 'Logowanie Google nie zostało zakończone. Spróbuj ponownie.';
   try {
     const { error } = await db().auth.exchangeCodeForSession(code!);

@@ -1,12 +1,14 @@
 import type { CSSProperties, PointerEvent, ReactNode } from 'react';
 import { useRef, useState } from 'react';
-import { MapPin } from 'lucide-react';
+import { Heart, MapPin, X } from 'lucide-react';
 import { sportLabel, type Card, type Decision } from './domain';
 import { Avatar, GoalTags, SafetyButton } from './ui';
+import { useI18n } from './i18n';
 
-export function ProfileCard({ card, decide, busy = false, onSafety, actions }: {
-  card: Card; decide?: (decision: Decision) => void; busy?: boolean; onSafety?: () => void; actions?: ReactNode;
+export function ProfileCard({ card, decide, busy = false, onSafety, actions, photo }: {
+  card: Card; decide?: (decision: Decision) => void; busy?: boolean; onSafety?: () => void; actions?: ReactNode; photo?: ReactNode;
 }) {
+  const { t } = useI18n();
   const gesture = useRef<{ id: number; x: number; y: number; horizontal: boolean } | null>(null);
   const [offset, setOffset] = useState(0);
   const [dragging, setDragging] = useState(false);
@@ -49,10 +51,10 @@ export function ProfileCard({ card, decide, busy = false, onSafety, actions }: {
     style={style} onPointerDown={start} onPointerMove={move} onPointerUp={end}
     onPointerCancel={reset} onLostPointerCapture={reset}>
     <div className="profile-photo">
-      <Avatar path={card.avatar_path} name={card.display_name} />
+      {photo ?? <Avatar path={card.avatar_path} name={card.display_name} />}
       {onSafety && <SafetyButton open={onSafety} />}
       {Math.abs(offset) > 18 && <span className={`stamp ${offset > 0 ? 'like' : 'skip'}`} aria-hidden="true">
-        {offset > 0 ? 'Lubię' : 'Pomijam'}
+        {offset > 0 ? t("Lubię") : t("Pomijam")}
       </span>}
       <div className="photo-caption">
         <h2>{card.display_name}, {card.age}</h2>
@@ -62,12 +64,22 @@ export function ProfileCard({ card, decide, busy = false, onSafety, actions }: {
     {actions}
     <div className="profile-details">
       <p className="measure">{card.height_cm} cm{card.weight_kg !== null && ` · ${card.weight_kg} kg`}</p>
-      <ul className="tags sports" aria-label="Dyscypliny">{card.sports.map(sport => <li key={sport}
+      <ul className="tags sports" aria-label={t("Dyscypliny")}>{card.sports.map(sport => <li key={sport}
         className={card.shared_sports.includes(sport) ? 'shared' : ''}>
-        {card.shared_sports.includes(sport) && <span className="sr-only">Wspólny sport: </span>}{sportLabel(sport)}
+        {card.shared_sports.includes(sport) && <span className="sr-only">{t("Wspólny sport:")} </span>}{t(sportLabel(sport))}
       </li>)}</ul>
       <GoalTags values={card.goals} shared={card.shared_goals} />
       <p className="bio">{card.bio}</p>
     </div>
   </article>;
+}
+
+export function SwipeActions({ decide, busy = false }: { decide: (decision: Decision) => void; busy?: boolean }) {
+  const { t } = useI18n();
+  return <div className="swipe-actions" aria-label={t('Oceń profil')}>
+    <button type="button" className="swipe-action pass" aria-label={t('Pomiń profil')} disabled={busy}
+      onClick={() => decide('skip')}><X size={29} /></button>
+    <button type="button" className="swipe-action like-button" aria-label={t('Polub profil')} disabled={busy}
+      onClick={() => decide('like')}><Heart fill="currentColor" size={26} /></button>
+  </div>;
 }

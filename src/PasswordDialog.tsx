@@ -2,6 +2,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import { isAuthError } from '@supabase/supabase-js';
 import { passwordAuth } from './api';
 import { Modal, Problem } from './ui';
+import { useI18n } from './i18n';
 
 export type PasswordMode = 'login' | 'register';
 
@@ -25,6 +26,7 @@ export function PasswordDialog({ mode, switchMode, close }: {
   switchMode: (mode: PasswordMode) => void;
   close: () => void;
 }) {
+  const { t } = useI18n();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -48,29 +50,29 @@ export function PasswordDialog({ mode, switchMode, close }: {
     }
   }
 
-  return <Modal title={registering ? 'Zarejestruj się' : 'Zaloguj się e-mailem'}
+  return <Modal title={registering ? t("Zarejestruj się") : t("Zaloguj się e-mailem")}
     close={() => { if (!pending.current) close(); }}>
     <form className="password-form" onSubmit={submit}>
-      <label>E-mail
+      <label>{t("E-mail")}
         <input type="email" name="username" autoComplete="username" autoCapitalize="none" required
           value={email} onChange={event => setEmail(event.target.value)} disabled={busy} />
       </label>
-      <label>Hasło
+      <label>{t("Hasło")}
         <input type="password" name="password" autoComplete={registering ? 'new-password' : 'current-password'}
           minLength={registering ? 8 : undefined} required value={password}
           onChange={event => setPassword(event.target.value)} disabled={busy} />
-        {registering && <small>Co najmniej 8 znaków.</small>}
+        {registering && <small>{t("Co najmniej 8 znaków.")}</small>}
       </label>
-      <p className="field-note">Konto z hasłem i konto Google są oddzielne, nawet przy tym samym adresie.</p>
+      <p className="field-note">{t("Konto z hasłem i konto Google są oddzielne, nawet przy tym samym adresie.")}</p>
       {error && <Problem>{error}</Problem>}
       <button className="primary full" disabled={busy}>
-        {busy ? 'Łączenie…' : registering ? 'Utwórz konto' : 'Zaloguj się'}
+        {busy ? t("Łączenie…") : registering ? t("Utwórz konto") : t("Zaloguj się")}
       </button>
       <button type="button" className="text-button" disabled={busy} onClick={() => {
         setError('');
         setPassword('');
         switchMode(registering ? 'login' : 'register');
-      }}>{registering ? 'Mam już konto' : 'Załóż konto'}</button>
+      }}>{registering ? t("Mam już konto") : t("Załóż konto")}</button>
     </form>
   </Modal>;
 }

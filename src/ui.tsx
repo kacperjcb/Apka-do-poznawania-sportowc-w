@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Activity, CircleAlert, ImageOff, LoaderCircle, Shield, X } from 'lucide-react';
 import { avatarBucket, errorText, personAction } from './api';
 import { goals, type Goal } from './domain';
+import { useI18n } from './i18n';
 
 export function Brand() {
   return <div className="brand"><span className="brand-mark"><Activity aria-hidden="true" size={23} /></span>
@@ -9,13 +10,15 @@ export function Brand() {
 }
 
 export function Loading({ children = 'Ładowanie…' }: { children?: ReactNode }) {
-  return <div className="loading" role="status"><LoaderCircle aria-hidden="true" size={21} />{children}</div>;
+  const { t } = useI18n();
+  return <div className="loading" role="status"><LoaderCircle aria-hidden="true" size={21} />{typeof children === 'string' ? t(children) : children}</div>;
 }
 
 export function Problem({ children, retry }: { children: ReactNode; retry?: () => void }) {
+  const { t } = useI18n();
   return <div className="problem" role="alert">
-    <CircleAlert aria-hidden="true" size={19} /><div>{children}
-      {retry && <button className="text-button" onClick={retry}>Spróbuj ponownie</button>}
+    <CircleAlert aria-hidden="true" size={19} /><div>{typeof children === 'string' ? t(children) : children}
+      {retry && <button className="text-button" onClick={retry}>{t("Spróbuj ponownie")}</button>}
     </div>
   </div>;
 }
@@ -55,24 +58,27 @@ export function useAvatar(path: string | null) {
 }
 
 export function Avatar({ path, name, className = '' }: { path: string; name: string; className?: string }) {
+  const { t } = useI18n();
   const url = useAvatar(path);
   const [broken, setBroken] = useState<string>();
   return <span className={`avatar ${className}`}>
     {url && broken !== url
-      ? <img src={url} alt={`Zdjęcie: ${name}`} draggable={false} onError={() => setBroken(url)} />
+      ? <img src={url} alt={t('Zdjęcie: {name}', { name })} draggable={false} onError={() => setBroken(url)} />
       : <ImageOff aria-hidden="true" size={22} />}
   </span>;
 }
 
 export function GoalTags({ values, shared = values }: { values: Goal[]; shared?: Goal[] }) {
-  return <span className="tags" role="list" aria-label="Cele znajomości">{values.map(value =>
+  const { t } = useI18n();
+  return <span className="tags" role="list" aria-label={t("Cele znajomości")}>{values.map(value =>
     <span key={value} role="listitem" className={shared.includes(value) ? 'shared goal' : 'goal'}>
-      {shared.includes(value) && <span className="sr-only">Wspólny cel: </span>}
-      <span aria-hidden="true">{goals[value].icon} </span>{goals[value].label}
+      {shared.includes(value) && <span className="sr-only">{t("Wspólny cel:")} </span>}
+      <span aria-hidden="true">{goals[value].icon} </span>{t(goals[value].label)}
     </span>)}</span>;
 }
 
 export function Modal({ title, children, close }: { title: string; children: ReactNode; close: () => void }) {
+  const { t } = useI18n();
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current;
@@ -81,7 +87,7 @@ export function Modal({ title, children, close }: { title: string; children: Rea
   }, []);
   return <dialog ref={ref} aria-label={title} onCancel={event => { event.preventDefault(); close(); }}>
     <div className="dialog-heading"><h2>{title}</h2>
-      <button type="button" className="icon-button" aria-label="Zamknij" onClick={close}><X size={21} /></button>
+      <button type="button" className="icon-button" aria-label={t("Zamknij")} onClick={close}><X size={21} /></button>
     </div>
     {children}
   </dialog>;
@@ -90,6 +96,7 @@ export function Modal({ title, children, close }: { title: string; children: Rea
 export function SafetyMenu({ name, person, match, close, removed }: {
   name: string; person: string; match?: string; close: () => void; removed: () => void;
 }) {
+  const { t } = useI18n();
   const [action, setAction] = useState<'block' | 'end' | 'report' | null>(null);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
@@ -114,22 +121,22 @@ export function SafetyMenu({ name, person, match, close, removed }: {
     }
   }
 
-  return <Modal title={reported ? 'Zgłoszenie zapisane' : 'Bezpieczeństwo'} close={() => { if (!pending.current) close(); }}>
-    {reported ? <><p>Zgłoszenie zostało przekazane do weryfikacji.</p><button className="primary full" onClick={close}>Gotowe</button></>
+  return <Modal title={reported ? t("Zgłoszenie zapisane") : t("Bezpieczeństwo")} close={() => { if (!pending.current) close(); }}>
+    {reported ? <><p>{t("Zgłoszenie zostało przekazane do weryfikacji.")}</p><button className="primary full" onClick={close}>{t("Gotowe")}</button></>
       : !action ? <div className="menu-list">
-        <button className="secondary" onClick={() => setAction('report')}>Zgłoś profil</button>
-        {match && <button className="secondary" onClick={() => setAction('end')}>Rozłącz parę</button>}
-        <button className="secondary danger" onClick={() => setAction('block')}>Zablokuj profil</button>
+        <button className="secondary" onClick={() => setAction('report')}>{t("Zgłoś profil")}</button>
+        {match && <button className="secondary" onClick={() => setAction('end')}>{t("Rozłącz parę")}</button>}
+        <button className="secondary danger" onClick={() => setAction('block')}>{t("Zablokuj profil")}</button>
       </div> : <form onSubmit={event => { event.preventDefault(); void submit(); }}>
-        {action === 'report' ? <label>Powód zgłoszenia
+        {action === 'report' ? <label>{t("Powód zgłoszenia")}
           <textarea value={reason} onChange={event => setReason(event.target.value)} required maxLength={500} rows={4} />
-        </label> : <p>{action === 'block' ? `Zablokować profil „${name}”?` : `Rozłączyć parę z profilem „${name}”?`}
-          {' '}Profil zniknie z Odkrywaj, a ewentualna rozmowa zostanie zamknięta dla obu osób.</p>}
+        </label> : <p>{t(action === 'block' ? 'Zablokować profil „{name}”?' : 'Rozłączyć parę z profilem „{name}”?', { name })}
+          {' '}{t("Profil zniknie z Odkrywaj, a ewentualna rozmowa zostanie zamknięta dla obu osób.")}</p>}
         {error && <Problem>{error}</Problem>}
         <div className="button-row">
-          <button type="button" className="secondary" disabled={busy} onClick={() => { setError(''); setAction(null); }}>Wstecz</button>
+          <button type="button" className="secondary" disabled={busy} onClick={() => { setError(''); setAction(null); }}>{t("Wstecz")}</button>
           <button className="primary" disabled={busy || (action === 'report' && !reason.trim())}>
-            {busy ? 'Zapisywanie…' : { report: 'Zgłoś', end: 'Rozłącz', block: 'Zablokuj' }[action]}
+            {busy ? t("Zapisywanie…") : { report: t("Zgłoś"), end: t("Rozłącz"), block: t("Zablokuj") }[action]}
           </button>
         </div>
       </form>}
@@ -137,7 +144,8 @@ export function SafetyMenu({ name, person, match, close, removed }: {
 }
 
 export function SafetyButton({ open }: { open: () => void }) {
-  return <button className="icon-button safety" type="button" aria-label="Opcje bezpieczeństwa" onClick={open}>
+  const { t } = useI18n();
+  return <button className="icon-button safety" type="button" aria-label={t("Opcje bezpieczeństwa")} onClick={open}>
     <Shield aria-hidden="true" size={20} />
   </button>;
 }

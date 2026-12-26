@@ -31,6 +31,14 @@ W PowerShell zamiast `cp` można użyć `Copy-Item .env.example .env.local`. Prz
 3. W **Settings → Pages → Build and deployment → Source** wybierz **GitHub Actions**. Wypchnij commit na `main` lub uruchom workflow **GitHub Pages** ręcznie. Workflow ustawia bazę na `/REPO/`, publikuje `dist` i pokazuje adres wdrożenia. Sprawdź, czy adres na liście powrotów Supabase jest identyczny z adresem witryny.
 4. Po zalogowaniu otwórz `https://kacperjcb.github.io/Apka-do-poznawania-sportowc-w/#/pary` i odśwież. Hasz zachowuje trasę przy statycznym hostingu. [Wdrażanie Vite na GitHub Pages](https://vite.dev/guide/static-deploy.html#github-pages)
 
+## Android i tryb demo
+
+[Pobierz podpisany APK](https://github.com/kacperjcb/Apka-do-poznawania-sportowc-w/releases/download/android-v1.1.0/wspolne-tempo.apk) dla Androida 7.0 lub nowszego. Ten sam link znajdziesz na ekranie startowym i w profilu wersji webowej.
+
+Do budowania użyj JDK 21, Android SDK 36 i tych samych zmiennych Vite co na stronie. Uruchom `pnpm build:android`, a potem `./gradlew :app:assembleRelease` z katalogu `android` (w PowerShell `./gradlew.bat :app:assembleRelease`). Podpisuj aktualizacje tym samym kluczem wydania. W Supabase dodaj do **Redirect URLs** dokładny adres `pl.wspolnetempo.app://auth/callback`. Google OAuth otwiera przeglądarkę systemową, a po powrocie aplikacja wymienia kod PKCE we własnej sesji.
+
+Interfejs i przykładowe opisy mają wersje PL i EN. Przełącznik zapamiętuje wybór na urządzeniu. Tryb [Demo](https://kacperjcb.github.io/Apka-do-poznawania-sportowc-w/#/demo) zawiera dziesięć fikcyjnych profili i działa także bez logowania. Oceny w demo nie zapisują się w Supabase. Portrety pochodzą z ImageGen i są zapisane w `src/assets/demo-portraits.jpg`. Prompt opisywał siatkę pięciu kolumn i dwóch rzędów, pięć fikcyjnych dorosłych kobiet i pięciu mężczyzn uprawiających różne sporty oraz osobną scenerię każdego portretu.
+
 ## Scenariusz odbioru z trzema kontami
 
 Użyj osobnych okien lub profili przeglądarki dla A, B i C. Zapisz po jednym zdjęciu oraz zgodne miasto i preferencje płci. Ustaw wspólną dyscyplinę A i B, a C przypisz inną. Testy celów wykonaj przed ocenami.

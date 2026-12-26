@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Camera, Eye, LogOut } from 'lucide-react';
+import { Camera, Download, Eye, LogOut } from 'lucide-react';
 import { avatarBucket, db, errorText, ownProfile, resizeAvatar } from './api';
 import { ageAt, genderKeys, genders, goalKeys, goals, isGender, needsGenderUpdate, sportLabel, sports, toggle, type Gender, type Goal, type Profile, type Sport } from './domain';
 import { ProfileCard } from './Card';
 import { Modal, Problem, useAvatar } from './ui';
+import { useI18n } from './i18n';
+import { androidDownload, isNative } from './native';
 
 export function ProfileEditor({ id, profile, saved, signOut }: {
   id: string; profile: Profile | null; saved: (profile: Profile) => void; signOut: () => void;
 }) {
+  const { t } = useI18n();
   const [name, setName] = useState(profile?.display_name ?? '');
   const [birth, setBirth] = useState(profile?.birth_date ?? '');
   const [city, setCity] = useState(profile?.city ?? '');
@@ -108,71 +111,74 @@ export function ProfileEditor({ id, profile, saved, signOut }: {
   }
 
   return <>
-    <div className="page-heading"><h1>{profile ? 'Profil' : 'Utwórz profil'}</h1>
-      {profile && <button className="icon-button" aria-label="Podgląd własnej karty" onClick={() => setPreview(true)}><Eye size={21} /></button>}
+    <div className="page-heading"><h1>{profile ? t("Profil") : t("Utwórz profil")}</h1>
+      {profile && <button className="icon-button" aria-label={t("Podgląd własnej karty")} onClick={() => setPreview(true)}><Eye size={21} /></button>}
     </div>
     {profile && needsGenderUpdate(profile) &&
-      <p className="notice" role="status">Uzupełnij płeć i preferencje, aby wrócić do odkrywania.</p>}
+      <p className="notice" role="status">{t("Uzupełnij płeć i preferencje, aby wrócić do odkrywania.")}</p>}
     <form className="form-panel" onSubmit={save}>
       <fieldset disabled={busy || processing}>
-        <legend className="sr-only">Dane profilu</legend>
+        <legend className="sr-only">{t("Dane profilu")}</legend>
         <label className="photo-input">
           <span className="profile-thumbnail">{localUrl || remoteUrl
-            ? <img src={localUrl || remoteUrl || ''} alt="Twoje zdjęcie" /> : <Camera size={24} aria-hidden="true" />}</span>
-          <span><strong>{profile || avatar ? 'Zmień zdjęcie' : 'Dodaj zdjęcie'}</strong>
-            <small>Jedno zdjęcie · JPEG, PNG lub WebP · do 5 MB</small></span>
+            ? <img src={localUrl || remoteUrl || ''} alt={t("Twoje zdjęcie")} /> : <Camera size={24} aria-hidden="true" />}</span>
+          <span><strong>{profile || avatar ? t("Zmień zdjęcie") : t("Dodaj zdjęcie")}</strong>
+            <small>{t("Jedno zdjęcie · JPEG, PNG lub WebP · do 5 MB")}</small></span>
           <input type="file" className="sr-only" accept="image/jpeg,image/png,image/webp" onChange={event => {
             const file = event.currentTarget.files?.[0];
             event.currentTarget.value = '';
             void pick(file);
           }} />
         </label>
-        <label>Imię lub pseudonim<input value={name} onChange={event => setName(event.target.value)} required maxLength={60} autoComplete="nickname" /></label>
+        <label>{t("Imię lub pseudonim")}<input value={name} onChange={event => setName(event.target.value)} required maxLength={60} autoComplete="nickname" /></label>
         <div className="two-fields">
-          <label>Data urodzenia<input type="date" value={birth} onChange={event => setBirth(event.target.value)}
+          <label>{t("Data urodzenia")}<input type="date" value={birth} onChange={event => setBirth(event.target.value)}
             required readOnly={!!profile} min="1900-01-01" autoComplete="bday" />
-            <small>{profile ? 'Data została zapisana.' : 'Na karcie widoczny będzie wiek.'}</small></label>
-          <label>Miasto<input value={city} onChange={event => setCity(event.target.value)} required maxLength={80} autoComplete="address-level2" /></label>
+            <small>{profile ? t("Data została zapisana.") : t("Na karcie widoczny będzie wiek.")}</small></label>
+          <label>{t("Miasto")}<input value={city} onChange={event => setCity(event.target.value)} required maxLength={80} autoComplete="address-level2" /></label>
         </div>
-        <label>Płeć<select value={gender} required onChange={event => setGender(event.target.value as Gender | '')}>
-          <option value="">Wybierz</option>{genderKeys.map(value => <option key={value} value={value}>{genders[value]}</option>)}
+        <label>{t("Płeć")}<select value={gender} required onChange={event => setGender(event.target.value as Gender | '')}>
+          <option value="">{t("Wybierz")}</option>{genderKeys.map(value => <option key={value} value={value}>{t(genders[value])}</option>)}
         </select></label>
-        <fieldset><legend>Kogo chcesz poznawać?</legend>
+        <fieldset><legend>{t("Kogo chcesz poznawać?")}</legend>
           <div className="choices">
             <label className="choice"><input type="checkbox" checked={preferences.length === genderKeys.length}
-              onChange={event => setPreferences(event.target.checked ? [...genderKeys] : [])} />Wszyscy</label>
+              onChange={event => setPreferences(event.target.checked ? [...genderKeys] : [])} />{t("Wszyscy")}</label>
             {genderKeys.map(value => <label className="choice" key={value}><input type="checkbox" checked={preferences.includes(value)}
-              onChange={() => setPreferences(toggle(preferences, value))} />{genders[value]}</label>)}
+              onChange={() => setPreferences(toggle(preferences, value))} />{t(genders[value])}</label>)}
           </div>
         </fieldset>
-        <fieldset><legend>Czego szukasz?</legend><p className="field-note">Wybierz co najmniej jeden cel.</p>
+        <fieldset><legend>{t("Czego szukasz?")}</legend><p className="field-note">{t("Wybierz co najmniej jeden cel.")}</p>
           <div className="goal-choices">{goalKeys.map(value => <label key={value}>
             <input type="checkbox" checked={selectedGoals.includes(value)} onChange={() => setGoals(toggle(selectedGoals, value))} />
-            <span><strong><span aria-hidden="true">{goals[value].icon} </span>{goals[value].label}</strong>
-              <small>{goals[value].description}</small></span>
+            <span><strong><span aria-hidden="true">{goals[value].icon} </span>{t(goals[value].label)}</strong>
+              <small>{t(goals[value].description)}</small></span>
           </label>)}</div>
         </fieldset>
-        <label>O mnie<textarea rows={4} value={bio} onChange={event => setBio([...event.target.value].slice(0, 300).join(''))} required />
+        <label>{t("O mnie")}<textarea rows={4} value={bio} onChange={event => setBio([...event.target.value].slice(0, 300).join(''))} required />
           <small>{[...bio].length}/300</small></label>
-        <fieldset><legend>Twoje sporty</legend><p className="field-note">Wybierz od 1 do 5 dyscyplin.</p>
+        <fieldset><legend>{t("Twoje sporty")}</legend><p className="field-note">{t("Wybierz od 1 do 5 dyscyplin.")}</p>
           <div className="choices">{sports.map(sport => <label className="choice sport" key={sport}>
             <input type="checkbox" checked={selectedSports.includes(sport)}
               disabled={selectedSports.length === 5 && !selectedSports.includes(sport)}
-              onChange={() => setSports(toggle(selectedSports, sport))} />{sportLabel(sport)}
+              onChange={() => setSports(toggle(selectedSports, sport))} />{t(sportLabel(sport))}
           </label>)}</div>
         </fieldset>
         <div className="two-fields">
-          <label>Wzrost (cm)<input type="number" value={height} onChange={event => setHeight(event.target.value)} min={1} max={999} required /></label>
-          <label>Waga (kg)<input type="number" value={weight} onChange={event => setWeight(event.target.value)} min={1} max={999} required /></label>
+          <label>{t("Wzrost (cm)")}<input type="number" value={height} onChange={event => setHeight(event.target.value)} min={1} max={999} required /></label>
+          <label>{t("Waga (kg)")}<input type="number" value={weight} onChange={event => setWeight(event.target.value)} min={1} max={999} required /></label>
         </div>
-        <label className="inline-check"><input type="checkbox" checked={hideWeight} onChange={event => setHideWeight(event.target.checked)} /> Ukryj wagę na karcie</label>
+        <label className="inline-check"><input type="checkbox" checked={hideWeight} onChange={event => setHideWeight(event.target.checked)} /> {t("Ukryj wagę na karcie")}</label>
       </fieldset>
       {error && <Problem>{error}</Problem>}
-      {notice && <p className="notice" role="status">{notice}</p>}
-      <button className="primary full" disabled={busy || processing}>{busy ? 'Zapisywanie…' : processing ? 'Przetwarzanie zdjęcia…' : 'Zapisz profil'}</button>
+      {notice && <p className="notice" role="status">{t(notice)}</p>}
+      <button className="primary full" disabled={busy || processing}>{busy ? t("Zapisywanie…") : processing ? t("Przetwarzanie zdjęcia…") : t("Zapisz profil")}</button>
     </form>
-    <button className="text-button sign-out" onClick={signOut} disabled={busy}><LogOut size={18} /> Wyloguj się</button>
-    {preview && profile && <Modal title="Podgląd karty" close={() => setPreview(false)}>
+    <div className="profile-actions">
+      {!isNative && <a className="text-button" href={androidDownload}><Download size={18} aria-hidden="true" />{t('Pobierz na Androida (.apk)')}</a>}
+      <button className="text-button" onClick={signOut} disabled={busy}><LogOut size={18} /> {t("Wyloguj się")}</button>
+    </div>
+    {preview && profile && <Modal title={t("Podgląd karty")} close={() => setPreview(false)}>
       <ProfileCard card={{ ...profile, age: ageAt(profile.birth_date),
         weight_kg: profile.hide_weight ? null : profile.weight_kg, shared_goals: [], shared_sports: [], score: 0 }} />
     </Modal>}
